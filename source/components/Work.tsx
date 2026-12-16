@@ -251,30 +251,37 @@ export function Work() {
 
   return (
     <section id="work" className={styles.work} aria-labelledby="work-heading">
-      <div className="wrap" style={{paddingBlock: 0}}>
-        <h2 id="work-heading" className="eyebrow mono">
-          <span className="n">{work.eyebrow.number}</span>
-          <span>{work.eyebrow.label}</span>
-          <span className="ln" aria-hidden="true" />
-        </h2>
-      </div>
       <div ref={gallery} className={styles.gallery} style={{ "--work-count": count } as CSSProperties}>
         <div className={styles.viewport}>
+          <div className={styles.heading}>
+            <h2 id="work-heading" className="eyebrow mono">
+              <span className="n">{work.eyebrow.number}</span>
+              <span>{work.eyebrow.label}</span>
+              <span className="ln" aria-hidden="true" />
+            </h2>
+          </div>
           <div className={styles.track}>
             {work.projects.map((project) => (
               <article className={styles.panel} data-work-panel="" key={project.title}>
-                <picture className={styles.media}>
-                  <source type="image/webp" srcSet={asset(project.image)} />
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={asset(project.image.replace(/\.webp$/, ".jpg"))} alt={project.imageAlt}
-                    width={1140} height={641} loading="lazy" decoding="async" />
-                </picture>
+                <figure className={styles.frame}>
+                  <div className={`${styles.frameTop} mono`} aria-hidden="true">
+                    <span><i /> Project {project.index}</span>
+                    <span>Preview</span>
+                  </div>
+                  <picture className={styles.media}>
+                    <source type="image/webp" srcSet={asset(project.image)} />
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src={asset(project.image.replace(/\.webp$/, ".jpg"))} alt={project.imageAlt}
+                      width={1140} height={641} loading="lazy" decoding="async" />
+                  </picture>
+                </figure>
                 <div className={styles.copy}>
                   <h3>{project.title}</h3>
                   <p>{project.line}</p>
                   {(project.link || project.repo) && (
-                    <a className={styles.primary} href={project.link?.href ?? project.repo?.href} target="_blank" rel="noopener">
+                    <a className={styles.primary} href={project.link?.href ?? project.repo?.href} target="_blank" rel="noopener" data-cursor="Open">
                       {project.link ? "View Project" : "View Code"}
+                      <span aria-hidden="true">↗</span>
                     </a>
                   )}
                   <div className={`${styles.meta} mono`} data-work-reveal-end="">
@@ -291,12 +298,16 @@ export function Work() {
             ))}
           </div>
           <nav className={styles.stationRail} aria-label="Project track">
+            <span className="mono" aria-hidden="true">Project index</span>
+            <i className={styles.stationRule} aria-hidden="true" />
+            <div className={styles.stations}>
             {work.projects.map((project, i) => (
               <button key={project.title} type="button" data-work-station="" title={project.title}
                 aria-label={`Project ${i + 1} of ${count}: ${project.title}`}>
                 <span aria-hidden="true" />
               </button>
             ))}
+            </div>
           </nav>
         </div>
       </div>
