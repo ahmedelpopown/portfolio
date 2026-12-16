@@ -42,8 +42,12 @@
   height: 100%;
   transform: translateX(var(--work-slide,0px));
   will-change: transform;
+  transition: transform 155ms cubic-bezier(.22,1,.36,1);
 }
-.gallery[data-horizontal] .panel { flex: 0 0 100%; height: 100%; padding: 62px 0 42px; }
+.gallery[data-horizontal] .panel {
+  flex: 0 0 100%; height: 100%; padding: 62px 0 42px;
+  overflow-y: auto; scrollbar-width: none; align-content: safe center;
+}
 .gallery[data-horizontal] .ring {
   display: block;
   position: absolute;
@@ -74,4 +78,8 @@
   .copy { gap: 12px; }
   .copy h3 { font-size: clamp(30px,10vw,38px); }
   .meta { margin-top: 0; }
+}
+@media (max-height:550px) {
+  .gallery[data-horizontal] .panel { padding-top: 64px; padding-bottom: 74px; }
+  .gallery[data-horizontal] .ring { width: 34px; right: 9px; bottom: 12px; }
 }
