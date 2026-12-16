@@ -10,6 +10,7 @@ const clamp = (value: number) => Math.min(1, Math.max(0, value));
 const wheelQuietMs = 175;
 const swipeThreshold = 32;
 const edge = 2;
+const glideFallbackMs = 1550;
 
 export function Work() {
   const gallery = useRef<HTMLDivElement>(null);
@@ -21,7 +22,11 @@ export function Work() {
     const viewport = root.firstElementChild as HTMLElement;
     const panels = Array.from(root.querySelectorAll<HTMLElement>("[data-work-panel]"));
     const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+    const stations = Array.from(root.querySelectorAll<HTMLButtonElement>("[data-work-station]"));
     let frame = 0;
+    let settleTimer: number | undefined;
+    let moving = false;
+    const queued: (() => void)[] = [];
     let shown = -1;
     let wheelAt = -Infinity;
     let wheelMode: "gallery" | "native" = "native";
@@ -35,27 +40,66 @@ export function Work() {
       return { y, top, span, index: Math.round(clamp((y - top) / span) * (count - 1)) };
     };
 
-    const show = (index: number, reset: boolean) => {
-      root.style.setProperty("--work-slide", `${-index * viewport.clientWidth}px`);
-      root.style.setProperty("--work-progress", String(.9 - .8 * index / Math.max(1, count - 1)));
+    const show = (index: number, animate: boolean) => {
       if (index !== shown) {
-        if (reset) panels[index]?.scrollTo({ top: 0, behavior: "instant" });
+        if (shown >= 0) panels[shown]?.removeAttribute("data-arriving");
+        if (animate && shown >= 0) panels[index]?.setAttribute("data-arriving", "");
+        panels[index]?.scrollTo({ top: 0, behavior: "instant" });
+        stations.forEach((station, i) => {
+          if (i === index) station.setAttribute("aria-current", "step");
+          else station.removeAttribute("aria-current");
+          station.toggleAttribute("data-passed", i < index);
+        });
         root.dataset.project = String(index + 1);
         shown = index;
       }
+      root.style.setProperty("--work-slide", `${-index * viewport.clientWidth}px`);
     };
 
     const paint = () => {
       frame = 0;
       root.toggleAttribute("data-horizontal", !reduced.matches);
-      if (!reduced.matches) show(geometry().index, true);
+      if (!reduced.matches) show(geometry().index, false);
+      else {
+        window.clearTimeout(settleTimer);
+        moving = false;
+        queued.length = 0;
+        root.removeAttribute("data-glide");
+        panels[shown]?.removeAttribute("data-arriving");
+      }
     };
     const schedule = () => { if (!frame) frame = requestAnimationFrame(paint); };
 
-    const park = (index: number) => {
+    const settled = () => {
+      window.clearTimeout(settleTimer);
+      moving = false;
+      panels[shown]?.removeAttribute("data-arriving");
+      queued.shift()?.();
+    };
+    const onRevealEnd = (event: AnimationEvent) => {
+      if (moving && event.target instanceof HTMLElement && event.target.hasAttribute("data-work-reveal-end") &&
+        panels[shown]?.contains(event.target)) settled();
+    };
+    const park = (index: number, animate = true) => {
       const { top, span } = geometry();
+      root.toggleAttribute("data-glide", animate);
       window.scrollTo({ top: top + index * span / Math.max(1, count - 1), behavior: "instant" });
-      show(index, true);
+      show(index, animate);
+      if (!animate) {
+        window.clearTimeout(settleTimer);
+        moving = false;
+        queued.length = 0;
+        panels[index]?.removeAttribute("data-arriving");
+        return;
+      }
+      moving = true;
+      window.clearTimeout(settleTimer);
+      settleTimer = window.setTimeout(settled, glideFallbackMs);
+    };
+    const afterGlide = (action: () => void) => {
+      if (moving) {
+        if (queued.length < count) queued.push(action);
+      } else action();
     };
 
     const scroller = (target: EventTarget | null, index: number, dir: number) => {
@@ -94,10 +138,15 @@ export function Work() {
       if (Math.abs(event.deltaX) > Math.abs(event.deltaY) && (y < top - edge || y > top + span + edge)) return;
       const distance = Math.abs(raw) * (event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? viewport.offsetHeight : 1);
       const next = destination(dir, distance);
-      if (next === null) return;
+      const inside = y >= top - edge && y <= top + span + edge;
+      if (next === null && !(inside && moving)) return;
       event.preventDefault();
       wheelMode = "gallery";
-      park(next);
+      afterGlide(() => {
+        const step = destination(dir, distance);
+        if (step !== null) park(step);
+        else window.scrollBy({ top: dir * distance, behavior: "smooth" });
+      });
     };
 
     const onTouchStart = (event: TouchEvent) => {
@@ -132,9 +181,11 @@ export function Work() {
       if (reduced.matches || !state || (state.mode !== "gallery" && state.mode !== "exit")) return;
       const axis = Math.abs(state.dy) >= Math.abs(state.dx) ? state.dy : state.dx;
       if (Math.abs(axis) < swipeThreshold) return;
-      const next = destination(Math.sign(axis), Math.abs(axis));
-      if (next !== null) park(next);
-      else if (state.mode === "exit") window.scrollBy({ top: state.dy, behavior: "smooth" });
+      afterGlide(() => {
+        const next = destination(Math.sign(axis), Math.abs(axis));
+        if (next !== null) park(next);
+        else if (state.mode === "exit") window.scrollBy({ top: state.dy, behavior: "smooth" });
+      });
     };
     const onTouchCancel = () => { touch = null; };
 
@@ -149,15 +200,27 @@ export function Work() {
       const next = destination(dir, 0);
       if (next === null) return;
       event.preventDefault();
-      if (!event.repeat) park(next);
+      if (!event.repeat) afterGlide(() => {
+        const step = destination(dir, 0);
+        if (step !== null) park(step);
+      });
     };
     const revealFocusedPanel = (event: FocusEvent) => {
       if (reduced.matches || !(event.target instanceof HTMLElement) || !event.target.matches(":focus-visible")) return;
       const i = panels.findIndex((panel) => panel.contains(event.target as Node));
-      if (i >= 0 && i !== geometry().index) park(i);
+      if (i >= 0 && i !== geometry().index) park(i, false);
+    };
+
+    const chooseStation = (event: MouseEvent) => {
+      const target = event.target instanceof Element ? event.target.closest("[data-work-station]") : null;
+      if (reduced.matches || !target) return;
+      const i = stations.indexOf(target as HTMLButtonElement);
+      if (i >= 0) afterGlide(() => { if (i !== geometry().index) park(i); });
     };
 
     paint();
+    root.addEventListener("animationend", onRevealEnd);
+    root.addEventListener("click", chooseStation);
     root.addEventListener("focusin", revealFocusedPanel);
     window.addEventListener("scroll", schedule, { passive: true });
     window.addEventListener("resize", schedule);
@@ -169,6 +232,8 @@ export function Work() {
     window.addEventListener("keydown", onKey);
     reduced.addEventListener("change", schedule);
     return () => {
+      root.removeEventListener("animationend", onRevealEnd);
+      root.removeEventListener("click", chooseStation);
       root.removeEventListener("focusin", revealFocusedPanel);
       window.removeEventListener("scroll", schedule);
       window.removeEventListener("resize", schedule);
@@ -179,6 +244,7 @@ export function Work() {
       window.removeEventListener("touchcancel", onTouchCancel);
       window.removeEventListener("keydown", onKey);
       reduced.removeEventListener("change", schedule);
+      window.clearTimeout(settleTimer);
       cancelAnimationFrame(frame);
     };
   }, [count]);
@@ -211,7 +277,7 @@ export function Work() {
                       {project.link ? "View Project" : "View Code"}
                     </a>
                   )}
-                  <div className={`${styles.meta} mono`}>
+                  <div className={`${styles.meta} mono`} data-work-reveal-end="">
                     <span>{project.stack.join(" · ")}</span>
                     {project.link && project.repo && <a href={project.repo.href} target="_blank" rel="noopener">{project.repo.label}</a>}
                   </div>
@@ -224,10 +290,14 @@ export function Work() {
               </article>
             ))}
           </div>
-          <svg className={styles.ring} viewBox="0 0 160 160" aria-hidden="true" focusable="false">
-            <circle className={styles.ringBase} cx="80" cy="80" r="68" />
-            <circle className={styles.ringFill} cx="80" cy="80" r="68" pathLength="1" transform="rotate(-90 80 80)" />
-          </svg>
+          <nav className={styles.stationRail} aria-label="Project track">
+            {work.projects.map((project, i) => (
+              <button key={project.title} type="button" data-work-station="" title={project.title}
+                aria-label={`Project ${i + 1} of ${count}: ${project.title}`}>
+                <span aria-hidden="true" />
+              </button>
+            ))}
+          </nav>
         </div>
       </div>
     </section>
