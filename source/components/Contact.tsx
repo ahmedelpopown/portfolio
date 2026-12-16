@@ -10,9 +10,9 @@ export function Contact() {
         <span className="ln" aria-hidden="true" />
       </div>
 
-      <h2 className="big-cta" data-reveal="mask-lines">
-        {contact.headline.map((line, index) => (
-          <span className="ln" key={line} data-par={index === 0 ? 14 : -18}>
+      <h2 className="big-cta" data-reveal="mask-lines" data-par="4">
+        {contact.headline.map((line) => (
+          <span className="ln" key={line}>
             <span>{line}</span>
           </span>
         ))}
