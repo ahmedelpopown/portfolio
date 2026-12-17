@@ -121,7 +121,20 @@
 .panel[data-arriving] .primary { animation: work-arrive 375ms 410ms both; }
 .panel[data-arriving] .meta, .panel[data-arriving] .fold { animation: work-arrive 345ms 505ms both; }
 @keyframes work-arrive {
-  from { opacity: 0; transform: translateY(13px); }
+  from { opacity: 0; transform: translateY(var(--rise,13px)); }
+  to { opacity: 1; transform: none; }
+}
+/* A 13px rise is a third of the phone panel but a tenth of a desktop one, so
+   the same reveal that reads clearly at 390 is nearly invisible at 1440. From
+   1025px the travel scales with the panel and the frame settles out of a
+   slight scale, so the arrival reads the way it does on the phone. Order,
+   delays and durations are unchanged. */
+@media (min-width:1025px) {
+  .panel[data-arriving] { --rise: 26px; }
+  .panel[data-arriving] .frame { animation: work-arrive-frame 620ms 20ms both; }
+}
+@keyframes work-arrive-frame {
+  from { opacity: 0; transform: translateY(var(--rise,13px)) scale(.986); }
   to { opacity: 1; transform: none; }
 }
 
