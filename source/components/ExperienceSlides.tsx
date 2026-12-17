@@ -197,6 +197,19 @@ export function ExperienceSlides() {
                   </dl>
                 </div>
               ) : null}
+
+              {slide.repo ? (
+                <a
+                  className="xp-repo"
+                  href={slide.repo.href}
+                  target="_blank"
+                  rel="noopener"
+                  data-cursor="GitHub"
+                >
+                  <span>{slide.repo.label}</span>
+                  <span aria-hidden="true">↗</span>
+                </a>
+              ) : null}
             </article>
           ) : (
             <p className="xp-empty mono">Open a company to see its slides.</p>

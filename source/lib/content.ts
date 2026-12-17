@@ -147,6 +147,8 @@ export type ExperienceSlide = {
   kind: "code" | "note" | "list" | "project";
   /** True while this slide's copy is sample data; the page shows a Placeholder badge. */
   placeholder?: boolean;
+  /** A public repository for this project, when one opens for a signed-out visitor. */
+  repo?: { label: string; href: string };
 };
 
 export type ExperienceCompany = {
@@ -182,6 +184,7 @@ export const companies: ExperienceCompany[] = [
         tab: "Cure",
         title: "Cure — doctor appointment booking",
         kind: "list",
+        repo: { label: "Code on GitHub", href: "https://github.com/Huma-volve/round7-cure-php-team-one" },
         bullets: [
           "Built the chat system end to end: schema, Eloquent relations, Laravel Reverb broadcasting, the message API.",
           "Attachments and PDF handling, read receipts, favourites, archive and chat search.",
@@ -235,6 +238,7 @@ export const companies: ExperienceCompany[] = [
         tab: "Safarni · hotels",
         title: "Safarni — hotel booking",
         kind: "list",
+        repo: { label: "Code on GitHub", href: "https://github.com/Huma-volve/round7-safarni-php-team-two" },
         bullets: [
           "Hotels and rooms schema, Eloquent models, factories and seeders.",
           "Nested CRUD API with FormRequest validation and API Resources.",
@@ -248,6 +252,7 @@ export const companies: ExperienceCompany[] = [
         tab: "Safarni · tours",
         title: "Safarni — tours and payments",
         kind: "list",
+        repo: { label: "Code on GitHub", href: "https://github.com/Huma-volve/round7-safarni-php-team-two" },
         bullets: [
           "Tour module API and its booking service.",
           "PayPal Orders API, create and capture, with success and cancel handling.",
