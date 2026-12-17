@@ -602,7 +602,7 @@ section{position:relative}
 .fp-slide{animation:fpSlide .55s var(--ease) both}
 @keyframes fpSlide{from{opacity:0;transform:scale(.985)}to{opacity:1;transform:none}}
 .fp-cap{justify-content:space-between;width:100%;gap:14px}
-.fp-text{margin:2px 0 0;color:var(--muted);font-size:clamp(.88rem,1.6vw,.95rem);line-height:1.55;max-width:44ch}
+.fp-text{margin:2px 0 0;color:var(--muted);font-size:clamp(.88rem,1.6vw,.95rem);line-height:1.55;max-width:44ch;justify-self:stretch}
 .fp-nav{display:flex;align-items:center;gap:6px}
 .fp-nav button{
   width:26px;height:26px;display:grid;place-items:center;cursor:pointer;background:none;

@@ -115,7 +115,7 @@ export const about = {
       height: 1093,
       alt: "Ahmed Abdeldaym in a navy suit and a striped tie",
       caption: "02 - Portrait",
-      text: "The same navy suit, in a room with better light than the doorway.",
+      text: "Studio portrait. Navy suit, white shirt, striped tie.",
     },
   ],
   chips: ["Laravel", "PHP", "MySQL", "React", "Git"],
