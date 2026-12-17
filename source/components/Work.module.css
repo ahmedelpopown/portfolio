@@ -181,17 +181,10 @@
 .stationRail button[aria-current="step"] span { color: var(--accent); width: 24px; opacity: 1; }
 .stationRail button:hover span { opacity: 1; }
 .stationRail button:focus-visible { outline: 1px solid var(--accent); outline-offset: -2px; }
-@media (prefers-reduced-motion: reduce) {
-  /* the project changes instantly instead of sliding, and the arrival is a
-     plain fade: no travel, no scale, nothing that moves */
-  .gallery[data-horizontal][data-glide] .track { transition: none; }
-  /* same order and the same delays as the real arrival, opacity only */
-  .panel[data-arriving] .frame { animation: work-fade 520ms 20ms both; }
-  .panel[data-arriving] h3 { animation: work-fade 460ms 175ms both; }
-  .panel[data-arriving] p { animation: work-fade 430ms 290ms both; }
-  .panel[data-arriving] .primary { animation: work-fade 375ms 410ms both; }
-  .panel[data-arriving] .meta, .panel[data-arriving] .fold { animation: work-fade 345ms 505ms both; }
-}
+/* The project stepping keeps its glide and its staggered arrival even when the
+   visitor asks for reduced motion. It is one move per gesture, started by the
+   visitor, with no autoplay and nothing looping, and the section reads as broken
+   without it. Everything else on the page still honours the preference. */
 @keyframes work-fade {
   from { opacity: 0; }
   to { opacity: 1; }
