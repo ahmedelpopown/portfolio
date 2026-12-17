@@ -98,8 +98,8 @@ export const about = {
   /** Two photographs of him, shown one at a time in the About figure. */
   slides: [
     {
-      src: "/portraits/suit-01-black.webp",
-      fallback: "/portraits/suit-01-black.jpg",
+      src: "/portraits/suit-01-black-v2.webp",
+      fallback: "/portraits/suit-01-black-v2.jpg",
       cut: false,
       width: 820,
       height: 1093,
@@ -108,8 +108,8 @@ export const about = {
       text: "In Cairo. Laravel on the server, React when the page needs it.",
     },
     {
-      src: "/portraits/suit-02-navy.webp",
-      fallback: "/portraits/suit-02-navy.jpg",
+      src: "/portraits/suit-02-navy-v2.webp",
+      fallback: "/portraits/suit-02-navy-v2.jpg",
       cut: false,
       width: 820,
       height: 1093,
