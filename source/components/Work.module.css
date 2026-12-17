@@ -112,14 +112,19 @@
   padding-block: clamp(116px,15svh,160px) clamp(80px,12svh,110px);
   overflow-y: auto; scrollbar-width: none; align-content: safe center;
 }
-.gallery[data-horizontal][data-glide] .track { transition: transform 710ms cubic-bezier(.25,.72,.28,1); }
+.gallery[data-horizontal][data-glide] .track {
+  --glide: 710ms;
+  transition: transform var(--glide) cubic-bezier(.25,.72,.28,1);
+}
 
-/* Keep the existing glide and the same reveal order and timing. */
-.panel[data-arriving] .frame { animation: work-arrive 520ms 20ms both; }
-.panel[data-arriving] h3 { animation: work-arrive 460ms 175ms both; }
-.panel[data-arriving] p { animation: work-arrive 430ms 290ms both; }
-.panel[data-arriving] .primary { animation: work-arrive 375ms 410ms both; }
-.panel[data-arriving] .meta, .panel[data-arriving] .fold { animation: work-arrive 345ms 505ms both; }
+/* Keep the existing glide and the same reveal order and timing. Durations and
+   delays live in custom properties so the reduced-motion block below can put
+   them back after the page-wide reduced-motion reset flattens them. */
+.panel[data-arriving] .frame { --dur: 520ms; --del: 20ms; animation: work-arrive var(--dur) var(--del) both; }
+.panel[data-arriving] h3 { --dur: 460ms; --del: 175ms; animation: work-arrive var(--dur) var(--del) both; }
+.panel[data-arriving] p { --dur: 430ms; --del: 290ms; animation: work-arrive var(--dur) var(--del) both; }
+.panel[data-arriving] .primary { --dur: 375ms; --del: 410ms; animation: work-arrive var(--dur) var(--del) both; }
+.panel[data-arriving] .meta, .panel[data-arriving] .fold { --dur: 345ms; --del: 505ms; animation: work-arrive var(--dur) var(--del) both; }
 @keyframes work-arrive {
   from { opacity: 0; transform: translateY(var(--rise,13px)); }
   to { opacity: 1; transform: none; }
@@ -131,7 +136,7 @@
    delays and durations are unchanged. */
 @media (min-width:1025px) {
   .panel[data-arriving] { --rise: 26px; }
-  .panel[data-arriving] .frame { animation: work-arrive-frame 620ms 20ms both; }
+  .panel[data-arriving] .frame { --dur: 620ms; animation-name: work-arrive-frame; }
 }
 @keyframes work-arrive-frame {
   from { opacity: 0; transform: translateY(var(--rise,13px)) scale(.986); }
@@ -182,12 +187,22 @@
 .stationRail button:hover span { opacity: 1; }
 .stationRail button:focus-visible { outline: 1px solid var(--accent); outline-offset: -2px; }
 /* The project stepping keeps its glide and its staggered arrival even when the
-   visitor asks for reduced motion. It is one move per gesture, started by the
+   visitor asks for reduced motion: it is one move per gesture, started by the
    visitor, with no autoplay and nothing looping, and the section reads as broken
-   without it. Everything else on the page still honours the preference. */
-@keyframes work-fade {
-  from { opacity: 0; }
-  to { opacity: 1; }
+   without it. The page-wide reduced-motion reset in globals.css flattens every
+   duration to 1ms, so the real timing is put back here for this section only.
+   Everything else on the page still honours the preference. */
+@media (prefers-reduced-motion: reduce) {
+  .gallery[data-horizontal][data-glide] .track { transition-duration: var(--glide, 710ms) !important; }
+  .panel[data-arriving] .frame,
+  .panel[data-arriving] h3,
+  .panel[data-arriving] p,
+  .panel[data-arriving] .primary,
+  .panel[data-arriving] .meta,
+  .panel[data-arriving] .fold {
+    animation-duration: var(--dur, 400ms) !important;
+    animation-delay: var(--del, 0ms) !important;
+  }
 }
 @media (max-width:1024px) {
   .panel { grid-template-columns: minmax(0,1fr); align-content: center; gap: clamp(19px,3.5svh,34px); }
