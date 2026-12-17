@@ -56,17 +56,14 @@ export function Work() {
       root.style.setProperty("--work-slide", `${-index * viewport.clientWidth}px`);
     };
 
+    // The pinned slider, the one-project-per-gesture stepping and the station
+    // rail are structure, not decoration: they stay on for everyone. Only the
+    // motion is a preference, and the stylesheet turns the glide and the
+    // arrival into a plain fade under prefers-reduced-motion.
     const paint = () => {
       frame = 0;
-      root.toggleAttribute("data-horizontal", !reduced.matches);
-      if (!reduced.matches) show(geometry().index, false);
-      else {
-        window.clearTimeout(settleTimer);
-        moving = false;
-        queued.length = 0;
-        root.removeAttribute("data-glide");
-        panels[shown]?.removeAttribute("data-arriving");
-      }
+      root.setAttribute("data-horizontal", "");
+      show(geometry().index, false);
     };
     const schedule = () => { if (!frame) frame = requestAnimationFrame(paint); };
 
@@ -124,7 +121,7 @@ export function Work() {
     };
 
     const onWheel = (event: WheelEvent) => {
-      if (reduced.matches || event.ctrlKey || !event.cancelable) return;
+      if (event.ctrlKey || !event.cancelable) return;
       const raw = Math.abs(event.deltaY) >= Math.abs(event.deltaX) ? event.deltaY : event.deltaX;
       if (!raw) return;
       const now = performance.now();
@@ -150,13 +147,13 @@ export function Work() {
     };
 
     const onTouchStart = (event: TouchEvent) => {
-      if (reduced.matches || event.touches.length !== 1) { touch = null; return; }
+      if (event.touches.length !== 1) { touch = null; return; }
       const finger = event.touches[0];
       touch = { x: finger.clientX, y: finger.clientY, dx: 0, dy: 0, target: event.target, mode: "pending" };
     };
     const onTouchMove = (event: TouchEvent) => {
       const state = touch;
-      if (!state || event.touches.length !== 1 || reduced.matches) { touch = null; return; }
+      if (!state || event.touches.length !== 1) { touch = null; return; }
       const finger = event.touches[0];
       state.dx = state.x - finger.clientX;
       state.dy = state.y - finger.clientY;
@@ -178,7 +175,7 @@ export function Work() {
     const onTouchEnd = () => {
       const state = touch;
       touch = null;
-      if (reduced.matches || !state || (state.mode !== "gallery" && state.mode !== "exit")) return;
+      if (!state || (state.mode !== "gallery" && state.mode !== "exit")) return;
       const axis = Math.abs(state.dy) >= Math.abs(state.dx) ? state.dy : state.dx;
       if (Math.abs(axis) < swipeThreshold) return;
       afterGlide(() => {
@@ -191,7 +188,7 @@ export function Work() {
 
     const onKey = (event: KeyboardEvent) => {
       const target = event.target;
-      if (reduced.matches || event.altKey || event.ctrlKey || event.metaKey || event.defaultPrevented ||
+      if (event.altKey || event.ctrlKey || event.metaKey || event.defaultPrevented ||
         (target instanceof Element && target.closest("input, textarea, select, [contenteditable], button, summary"))) return;
       const dir = ["ArrowDown", "ArrowRight", "PageDown"].includes(event.key) ? 1 :
         ["ArrowUp", "ArrowLeft", "PageUp"].includes(event.key) ? -1 : 0;
@@ -206,14 +203,14 @@ export function Work() {
       });
     };
     const revealFocusedPanel = (event: FocusEvent) => {
-      if (reduced.matches || !(event.target instanceof HTMLElement) || !event.target.matches(":focus-visible")) return;
+      if (!(event.target instanceof HTMLElement) || !event.target.matches(":focus-visible")) return;
       const i = panels.findIndex((panel) => panel.contains(event.target as Node));
       if (i >= 0 && i !== geometry().index) park(i, false);
     };
 
     const chooseStation = (event: MouseEvent) => {
       const target = event.target instanceof Element ? event.target.closest("[data-work-station]") : null;
-      if (reduced.matches || !target) return;
+      if (!target) return;
       const i = stations.indexOf(target as HTMLButtonElement);
       if (i >= 0) afterGlide(() => { if (i !== geometry().index) park(i); });
     };

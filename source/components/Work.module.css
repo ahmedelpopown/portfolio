@@ -182,8 +182,14 @@
 .stationRail button:hover span { opacity: 1; }
 .stationRail button:focus-visible { outline: 1px solid var(--accent); outline-offset: -2px; }
 @media (prefers-reduced-motion: reduce) {
+  /* the project changes instantly instead of sliding, and the arrival is a
+     plain fade: no travel, no scale, nothing that moves */
   .gallery[data-horizontal][data-glide] .track { transition: none; }
-  .panel[data-arriving] :is(.frame,h3,p,.primary,.meta,.fold) { animation: none; }
+  .panel[data-arriving] :is(.frame,h3,p,.primary,.meta,.fold) { animation: work-fade 320ms ease both; }
+}
+@keyframes work-fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
 }
 @media (max-width:1024px) {
   .panel { grid-template-columns: minmax(0,1fr); align-content: center; gap: clamp(19px,3.5svh,34px); }
