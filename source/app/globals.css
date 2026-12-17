@@ -622,3 +622,55 @@ section{position:relative}
 .fp-dots button[aria-current="true"]{background:var(--accent);transform:scale(1.25)}
 .fp-dots button:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
 @media(prefers-reduced-motion:reduce){.fp-slide{animation:none}}
+
+/* ---------- desktop composition ----------
+   The phone stack was approved first and is untouched below 900px: one
+   column, facts then portrait then copy. From 900px the same content is
+   recomposed into two columns that end on the same line, so neither side
+   leaves a pool of empty background, and the portrait runs the full height
+   of its column instead of sitting small at the top of it. */
+@media(min-width:900px){
+  .about-grid{
+    /* --fig-h is the portrait's height; the right column is never allowed to
+       be narrower than the 3:4 photo it holds, so the figure can never push
+       past the page margin at any laptop width */
+    --fig-h:clamp(500px,64vh,660px);
+    grid-template-columns:minmax(0,1fr) calc(var(--fig-h) * .75);
+    column-gap:clamp(40px,4.6vw,76px);
+    row-gap:clamp(30px,3.6vh,44px);
+    align-items:start;
+  }
+  /* the side block dissolves so its two children can take their own cells:
+     the copy joins the left column, the portrait spans both rows on the right */
+  .about-side{display:contents}
+  .about-left{grid-column:1;grid-row:1}
+  .about-body{grid-column:1;grid-row:2;margin-top:0}
+  .about-body p:last-child{margin-bottom:0}
+  .figure-photo{
+    grid-column:2;grid-row:1 / span 2;
+    align-self:start;height:auto;
+    grid-template-rows:auto auto auto;
+    /* the box is exactly as wide as the 3:4 photo, so the label and the
+       caption line up with the image edges and the figure sits flush right */
+    width:min(100%,calc(var(--fig-h) * .75));
+    justify-self:end;
+  }
+  /* the portrait is sized by the viewport, not by the column, so it keeps a
+     stable weight against the headline at every laptop height */
+  .fp-stage{height:var(--fig-h)}
+  .about-proof{max-width:none}
+
+  /* experience: the rail and the panel share one height, and the rail is
+     closed by a hairline so it reads as a column rather than a short island */
+  .xp-deck{align-items:stretch}
+  .xp-list{position:relative;height:100%;align-content:start}
+  /* the hairline sits in the gutter, not in the rail, so no company row
+     loses the width its name needs */
+  .xp-list::after{
+    content:"";position:absolute;top:0;bottom:0;width:1px;background:var(--line);
+    right:calc(clamp(20px,3vw,36px) / -2);
+  }
+  /* one panel height for every tab, so switching projects never moves the
+     page below it, and the slide sits centred in it */
+  .xp-stage{display:grid;align-content:center;min-height:clamp(380px,52vh,460px)}
+}
