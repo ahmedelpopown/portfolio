@@ -185,7 +185,12 @@
   /* the project changes instantly instead of sliding, and the arrival is a
      plain fade: no travel, no scale, nothing that moves */
   .gallery[data-horizontal][data-glide] .track { transition: none; }
-  .panel[data-arriving] :is(.frame,h3,p,.primary,.meta,.fold) { animation: work-fade 320ms ease both; }
+  /* same order and the same delays as the real arrival, opacity only */
+  .panel[data-arriving] .frame { animation: work-fade 520ms 20ms both; }
+  .panel[data-arriving] h3 { animation: work-fade 460ms 175ms both; }
+  .panel[data-arriving] p { animation: work-fade 430ms 290ms both; }
+  .panel[data-arriving] .primary { animation: work-fade 375ms 410ms both; }
+  .panel[data-arriving] .meta, .panel[data-arriving] .fold { animation: work-fade 345ms 505ms both; }
 }
 @keyframes work-fade {
   from { opacity: 0; }
