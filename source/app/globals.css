@@ -234,9 +234,7 @@ section{position:relative}
 /* staggered reveal for the about proof cells */
 .about-proof .proof-cell{opacity:0;transform:translateY(12px)}
 .about-proof.in .proof-cell{opacity:1;transform:none;transition:opacity .6s var(--ease),transform .6s var(--ease);transition-delay:calc(var(--i) * .09s + .1s)}
-@media(prefers-reduced-motion:reduce){.about-proof .proof-cell{opacity:1;transform:none}}
 /* the three loops that are pure decoration: the brand dot, the scroll cue and the stack marquee */
-@media(prefers-reduced-motion:reduce){.brand .dot,.scroll-cue i,.stack-mq-t,.mq-t,.foot-mq{animation:none!important}}
 
 .work{overflow-x:clip}
 
@@ -268,23 +266,17 @@ section{position:relative}
 .foot-row a{color:var(--muted)}
 .foot-row a:hover{color:var(--accent)}
 
-/* reduced motion + no-js */
+/* Reduced motion never changes structure or layout: the pinned sections still
+   pin, the Work slider still steps one project per gesture, every panel keeps its
+   place and nothing is hidden. Motion the visitor starts themselves - the glide,
+   the entrance reveals, the staggers, the folds, the panel transitions - keeps
+   its timing too, because without it the page reads as broken.
+   Only decoration softens here: the endless loops, the ambient float, the
+   pointer-follow tilt and the parallax drift, none of which the visitor starts. */
 @media (prefers-reduced-motion:reduce){
   html{scroll-behavior:auto}
-  *,*::before,*::after{animation-duration:.001s!important;animation-delay:0s!important;transition-duration:.001s!important}
-  .hero-name .ch{transform:none;opacity:1}
-  [data-reveal]{opacity:1;transform:none;clip-path:none}
-  .about-lede .ln>span,.big-cta .ln>span{transform:none}
-  .fp-enter{opacity:1!important;transform:none!important;transition:none!important}
+  .brand .dot,.scroll-cue i,.stack-mq-t,.mq-t,.foot-mq{animation:none!important}
   .fp-float,.fp-breathe{animation:none!important}
-  .fp-tilt,.fp-glow{transform:none!important;will-change:auto}
-  .mq-t,.foot-mq{animation:none}
-  .pin{height:auto}
-  .pin-in{position:static;height:auto;padding-bottom:40px}
-  .pin-slide{position:relative;opacity:1;transform:none;margin-bottom:36px}
-  .pin-stage{min-height:0}
-  .pin-ghost{display:none}
-  .pin-foot{display:none}
 }
 
 /* theme switcher */
@@ -594,7 +586,6 @@ section{position:relative}
 .menu-foot a{color:var(--ink-2);word-break:break-all}
 .menu-foot .menu-cv{color:var(--accent)}
 .menu-foot a:hover{color:var(--accent)}
-@media(prefers-reduced-motion:reduce){.menu-list a{animation:none}}
 
 /* ---------- type: Space Grotesk for the big voice, Inter for reading ---------- */
 .hero-name,.about-lede,.big-cta,.foot-mq span,.pin-ghost,.pin-big,.pin-slide h3{font-family:var(--display)}
@@ -621,7 +612,6 @@ section{position:relative}
 .fp-dots button{width:7px;height:7px;padding:0;border-radius:50%;border:0;background:rgba(244,239,232,.28);cursor:pointer;transition:background .25s,transform .25s}
 .fp-dots button[aria-current="true"]{background:var(--accent);transform:scale(1.25)}
 .fp-dots button:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
-@media(prefers-reduced-motion:reduce){.fp-slide{animation:none}}
 
 /* ---------- desktop composition ----------
    The phone stack was approved first and is untouched below 900px: one

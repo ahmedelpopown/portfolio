@@ -34,7 +34,6 @@ export function Fold({
 
     const onToggle = () => {
       if (!d.open) return;
-      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
       anim?.cancel();
       const height = el.scrollHeight;
       anim = el.animate(

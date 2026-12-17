@@ -56,10 +56,10 @@ export function Work() {
       root.style.setProperty("--work-slide", `${-index * viewport.clientWidth}px`);
     };
 
-    // The pinned slider, the one-project-per-gesture stepping and the station
-    // rail are structure, not decoration: they stay on for everyone. Only the
-    // motion is a preference, and the stylesheet turns the glide and the
-    // arrival into a plain fade under prefers-reduced-motion.
+    // The pinned slider, the one-project-per-gesture stepping, the glide, the
+    // staggered arrival and the station rail are structure plus motion the
+    // visitor starts themselves, so they run for everyone, reduced-motion
+    // setting included.
     const paint = () => {
       frame = 0;
       root.setAttribute("data-horizontal", "");
